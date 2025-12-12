@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>R-Controlled & Blends – Harder Set (40 Questions)</title>
+<style>
+  body {
+    font-family: "Century Gothic", Arial, sans-serif;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h1 { text-align: center; }
+  .field-row { margin-bottom: 15px; }
+  label { display: block; font-weight: bold; margin-bottom: 5px; }
+  input[type="text"], select {
+    padding: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: "Century Gothic", Arial, sans-serif;
+  }
+  .date-row { display: flex; gap: 12px; }
+  .date-row select { flex: 1; }
+
+  .layout {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+    align-items: flex-start;
+  }
+  .column { flex: 1; min-width: 260px; }
+  .cards-title, .sentences-title { font-weight: bold; margin-bottom: 6px; }
+
+  .draggables {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 700px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 8px;
+    border-radius: 6px;
+    background: #f8f8f8;
+  }
+  .draggables.over { outline: 2px dashed #007acc; }
+
+  .card {
+    padding: 6px 8px;
+    background: #f2f2f2;
+    border: 1px solid #888;
+    border-radius: 6px;
+    cursor: grab;
+    font-size: 0.95rem;
+    user-select: none;
+  }
+
+  .sentences {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 700px;
+    overflow-y: auto;
+  }
+
+  .drop-zone {
+    border: 2px dashed #888;
+    border-radius: 6px;
+    padding: 6px 8px;
+    background: #fafafa;
+    font-size: 0.95rem;
+  }
+  .drop-zone.over { background: #e3f4ff; border-color: #007acc; }
+  .sentence-text { line-height: 1.4; }
+
+  .slot {
+    display: inline-block;
+    min-width: 80px;
+    min-height: 20px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    margin: 0 4px;
+    padding: 1px 4px;
+    background: #ffffff;
+  }
+  .slot .card {
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: grab;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .pager button {
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: "Century Gothic", Arial, sans-serif;
+  }
+  .pager span { font-weight: bold; }
+
+  .submit-row {
+    margin-top: 25px;
+    text-align: center;
+  }
+  button[type="submit"] {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: "Century Gothic", Arial, sans-serif;
+  }
+  .small-note {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #555;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>R-Controlled Words & Blends – Harder Set (40 Questions)</h1>
+
+<form name="rc-blends-40-hard" method="POST" netlify>
+  <input type="hidden" name="form-name" value="rc-blends-40-hard">
+  <input type="hidden" name="activity-code" value="RC-BLENDS-40-HARD">
+  <input type="hidden" name="student-score" id="student-score">
+  <input type="hidden" name="max-score" value="40">
+
+  <div class="field-row">
+    <label>Student ID</label>
+    <input type="text" name="student-id" required>
+  </div>
+
+  <div class="field-row">
+    <label>Date</label>
+    <div class="date-row">
+      <select name="month" required>
+        <option value="">Month</option>
+        <option>January</option><option>February</option><option>March</option>
+        <option>April</option><option>May</option><option>June</option>
+        <option>July</option><option>August</option><option>September</option>
+        <option>October</option><option>November</option><option>December</option>
+      </select>
+      <select name="day" id="day-select" required>
+        <option value="">Day</option>
+      </select>
+      <select name="year" required>
+        <option value="">Year</option>
+        <option>2024</option><option>2025</option><option>2026</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="column">
+      <div class="cards-title">SnowBall Words (current set only)</div>
+      <div class="draggables" id="draggables"></div>
+    </div>
+
+    <div class="column" style="flex:2">
+      <div class="pager">
+        <button type="button" id="prev-page">Previous</button>
+        <span id="page-label">Set 1 of 4 (Questions 1–12)</span>
+        <button type="button" id="next-page">Next</button>
+      </div>
+
+      <div class="sentences-title">SleighBell Sentences</div>
+      <div class="sentences" id="sentences"></div>
+    </div>
+  </div>
+
+  <div class="submit-row">
+    <button type="submit">Submit Activity</button>
+    <div class="small-note">
+      Students can submit even if some questions are blank. Unanswered items just count as incorrect.
+    </div>
+  </div>
+</form>
+
+<script>
+  // Populate days
+  const daySelect = document.getElementById("day-select");
+  for (let d = 1; d <= 31; d++) {
+    let opt = document.createElement("option");
+    opt.textContent = d;
+    daySelect.appendChild(opt);
+  }
+
+  // Harder sentences
+  const items = [
+    { full:"The bright star shone in the dark sky.", answer:"star" },
+    { full:"The smart bird sat on the branch.", answer:"smart" },
+    { full:"We parked the car near the barn.", answer:"barn" },
+    { full:"The girl wore a scarf in the cold storm.", answer:"scarf" },
+    { full:"The short clerk stood behind the counter.", answer:"clerk" },
+    { full:"Dad will start the grill in the backyard.", answer:"start" },
+    { full:"The shark swam past the rocky shore.", answer:"shark" },
+    { full:"The farmer drove the tractor across the farm.", answer:"farmer" },
+    { full:"A green fern grew in the dark forest.", answer:"forest" },
+    { full:"The first card in the stack was a heart.", answer:"first" },
+    { full:"The bird built a nest on the church roof.", answer:"church" },
+    { full:"The nurse gave Mark a warm smile.", answer:"nurse" },
+
+    { full:"We heard thunder before the storm started.", answer:"storm" },
+    { full:"The cart rolled down the steep hill.", answer:"cart" },
+    { full:"Harper drew a sharp curve on her chart.", answer:"chart" },
+    { full:"The turtle turned toward the warm rock.", answer:"turned" },
+    { full:"The purple shirt hung on the short rack.", answer:"shirt" },
+    { full:"The horse trotted around the dirt track.", answer:"horse" },
+    { full:"We marched across the park with our class.", answer:"park" },
+    { full:"The crisp air made my fingers tingle.", answer:"crisp" },
+    { full:"The birds chirped in the early morning.", answer:"morning" },
+    { full:"The busy market was full of fresh corn.", answer:"corn" },
+    { full:"The spark from the fire lit the dark cabin.", answer:"spark" },
+    { full:"The smart frog jumped over the short log.", answer:"short" },
+
+    { full:"We walked past the corner store after church.", answer:"corner" },
+    { full:"The strong wind pushed the surf toward shore.", answer:"surf" },
+    { full:"The green scarf had bright orange stripes.", answer:"stripes" },
+    { full:"The train roared through the long tunnel.", answer:"roared" },
+    { full:"The stormy harbour was full of rocking boats.", answer:"harbour" },
+    { full:"The bright flashlight helped us see in the dark.", answer:"flashlight" },
+    { full:"The brave skater tried a sharp turn on the ice.", answer:"skater" },
+    { full:"The girl found a perfect shell in the surf.", answer:"shell" },
+    { full:"The artist drew a large stormy cloud over the farm.", answer:"stormy" },
+    { full:"The tractor parked near the barn door.", answer:"tractor" },
+    { full:"The child used a sturdy fork to eat the corn.", answer:"fork" },
+    { full:"We sat on the carpet to hear the story.", answer:"carpet" },
+
+    { full:"The bird’s sharp beak cracked the hard seed.", answer:"sharp" },
+    { full:"The marker left a dark streak on the chart.", answer:"marker" },
+    { full:"The smart squirrel hurried up the tall tree.", answer:"squirrel" },
+    { full:"The class marched safely across the street.", answer:"street" }
+  ];
+
+  const dr = document.getElementById("draggables");
+  const sn = document.getElementById("sentences");
+
+  // Emoji map per term
+  const emojiMap = {
+    star: "⭐",
+    smart: "🧠",
+    barn: "🐄",
+    scarf: "🧣",
+    clerk: "🧑‍💼",
+    start: "▶️",
+    shark: "🦈",
+    farmer: "👨‍🌾",
+    forest: "🌲",
+    first: "🥇",
+    church: "⛪",
+    nurse: "🧑‍⚕️",
+    storm: "🌩️",
+    cart: "🛒",
+    chart: "📈",
+    turned: "🔄",
+    shirt: "👕",
+    horse: "🐎",
+    park: "🌳",
+    crisp: "❄️",
+    morning: "🌅",
+    corn: "🌽",
+    spark: "✨",
+    short: "↔️",
+    corner: "📐",
+    surf: "🏄‍♂️",
+    stripes: "🦓",
+    roared: "🦁",
+    harbour: "⚓",
+    flashlight: "🔦",
+    skater: "⛸️",
+    shell: "🐚",
+    stormy: "🌧️",
+    tractor: "🚜",
+    fork: "🍴",
+    carpet: "🧶",
+    sharp: "🗡️",
+    marker: "🖊️",
+    squirrel: "🐿️",
+    street: "🛣️"
+  };
+
+  function getEmoji(term) {
+    return emojiMap[term] || "❄️";
+  }
+
+  // Build sentences and remember zones
+  const zones = [];
+  items.forEach((it, i) => {
+    let qNum = i + 1;
+    let page = Math.floor(i / 12); // 0..3
+
+    let z = document.createElement("div");
+    z.className = "drop-zone";
+    z.dataset.q = qNum;
+    z.dataset.page = page;
+
+    let s = document.createElement("div");
+    s.className = "sentence-text";
+
+    let txt = it.full;
+    let ans = it.answer;
+    let re = new RegExp("\\b" + ans + "\\b");
+    let m = re.exec(txt);
+
+    if (m) {
+      let before = txt.slice(0, m.index);
+      let after = txt.slice(m.index + ans.length);
+
+      s.append(qNum + ". " + before);
+
+      let slot = document.createElement("span");
+      slot.className = "slot";
+      z._slot = slot;
+      s.append(slot);
+
+      s.append(after);
+    } else {
+      s.textContent = qNum + ". " + txt;
+    }
+
+    z.dataset.correct = ans;
+    z.dataset.blank = txt.replace(ans, "__________");
+
+    z.appendChild(s);
+    sn.appendChild(z);
+    zones.push(z);
+  });
+
+  // Create one card per answer, tagged with its page + matching emoji
+  const cards = [];
+  items.forEach((it, i) => {
+    let page = Math.floor(i / 12);
+    let c = document.createElement("div");
+    c.className = "card";
+    c.draggable = true;
+    c.dataset.term = it.answer;
+    c.dataset.page = page;
+    c.textContent = getEmoji(it.answer) + " " + it.answer;
+    cards.push(c);
+  });
+
+  let dragged = null;
+
+  function enableDrag(card){
+    card.addEventListener("dragstart", e => {
+      dragged = card;
+      e.dataTransfer.setData("text/plain", "x");
+    });
+    card.addEventListener("dragend", () => {
+      dragged = null;
+    });
+  }
+
+  cards.forEach(enableDrag);
+
+  // Drag to zones
+  zones.forEach(z => {
+    z.addEventListener("dragover", e => {
+      if (!dragged) return;
+      e.preventDefault();
+      z.classList.add("over");
+    });
+    z.addEventListener("dragleave", () => z.classList.remove("over"));
+    z.addEventListener("drop", e => {
+      if (!dragged) return;
+      e.preventDefault();
+      z.classList.remove("over");
+
+      const term = dragged.dataset.term;
+      // Make sure term isn't in another zone
+      zones.forEach(oz => {
+        if (oz !== z && oz.dataset.choice === term) {
+          oz.dataset.choice = "";
+          if (oz._slot) oz._slot.innerHTML = "";
+        }
+      });
+
+      if (z._slot) {
+        if (z._slot.firstChild) {
+          dr.appendChild(z._slot.firstChild);
+        }
+        z._slot.innerHTML = "";
+        z._slot.appendChild(dragged);
+      }
+      z.dataset.choice = term;
+    });
+  });
+
+  // Drag back to SnowBall list
+  dr.addEventListener("dragover", e => {
+    if (!dragged) return;
+    e.preventDefault();
+    dr.classList.add("over");
+  });
+  dr.addEventListener("dragleave", () => dr.classList.remove("over"));
+  dr.addEventListener("drop", e => {
+    if (!dragged) return;
+    e.preventDefault();
+    dr.classList.remove("over");
+
+    const term = dragged.dataset.term;
+    zones.forEach(z => {
+      if (z.dataset.choice === term) {
+        z.dataset.choice = "";
+        if (z._slot) z._slot.innerHTML = "";
+      }
+    });
+
+    dr.appendChild(dragged);
+  });
+
+  // Helper: is card currently in a slot?
+  function isInSlot(card){
+    return card.parentElement && card.parentElement.classList.contains("slot");
+  }
+
+  // Paging
+  let currentPage = 0;
+  const maxPage = 3;
+  const prevBtn = document.getElementById("prev-page");
+  const nextBtn = document.getElementById("next-page");
+  const pageLabel = document.getElementById("page-label");
+
+  function renderPageWordList(page){
+    dr.innerHTML = "";
+    // Cards for this page that are not in slots
+    let pageCards = cards.filter(c =>
+      parseInt(c.dataset.page) === page && !isInSlot(c)
+    );
+    // Sort alphabetically by term
+    pageCards.sort((a,b) => a.dataset.term.localeCompare(b.dataset.term));
+    pageCards.forEach(c => dr.appendChild(c));
+  }
+
+  function showPage(p){
+    currentPage = p;
+    zones.forEach(z => {
+      z.style.display = (parseInt(z.dataset.page) === currentPage) ? "block" : "none";
+    });
+
+    let start = currentPage * 12 + 1;
+    let end = Math.min(start + 11, 40);
+    pageLabel.textContent = `Set ${currentPage + 1} of 4 (Questions ${start}–${end})`;
+
+    prevBtn.disabled = (currentPage === 0);
+    nextBtn.disabled = (currentPage === maxPage);
+
+    renderPageWordList(currentPage);
+  }
+
+  prevBtn.addEventListener("click", () => {
+    if (currentPage > 0) showPage(currentPage - 1);
+  });
+  nextBtn.addEventListener("click", () => {
+    if (currentPage < maxPage) showPage(currentPage + 1);
+  });
+
+  showPage(0);
+
+  // Submit → score + hidden fields (NO requirement to complete all)
+  const form = document.querySelector("form[name='rc-blends-40-hard']");
+
+  form.addEventListener("submit", () => {
+    // We do NOT stop submission if some questions are blank.
+    document.querySelectorAll(".q-hidden").forEach(e => e.remove());
+
+    let score = 0;
+
+    zones.forEach((z, i) => {
+      let q = i + 1;
+      let choice = z.dataset.choice || "";   // empty if unanswered
+      let correct = z.dataset.correct;
+      let right = (choice === correct);
+      if (right) score++;
+
+      [["sentence", z.dataset.blank],
+       ["answer", choice],
+       ["correct", right ? "1" : "0"]]
+      .forEach(([k, v]) => {
+        let h = document.createElement("input");
+        h.type = "hidden";
+        h.classList.add("q-hidden");
+        h.name = `q${q}-${k}`;
+        h.value = v;
+        form.appendChild(h);
+      });
+    });
+
+    document.getElementById("student-score").value = score;
+    // No e.preventDefault() here, so Netlify always receives the form.
+  });
+</script>
+
+</body>
+</html>
